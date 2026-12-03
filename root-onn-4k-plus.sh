@@ -113,9 +113,23 @@ check_device() {
   fi
   ok "Found device: $serials"
   info "Model / build info:"
-  adb shell getprop ro.product.model 2>/dev/null | sed 's/^/    model: /' || true
-  adb shell getprop ro.build.fingerprint 2>/dev/null | sed 's/^/    build: /' || true
+  adb shell getprop ro.product.model 2>/dev/null     | sed 's/^/    model:    /' || true
+  adb shell getprop ro.build.fingerprint 2>/dev/null | sed 's/^/    build:    /' || true
+  info "Chipset / platform (determines WHICH root method applies):"
+  adb shell getprop ro.board.platform 2>/dev/null    | sed 's/^/    platform: /' || true
+  adb shell getprop ro.hardware 2>/dev/null          | sed 's/^/    hardware: /' || true
+  adb shell getprop ro.boot.hardware 2>/dev/null     | sed 's/^/    soc.boot: /' || true
+  adb shell getprop ro.product.device 2>/dev/null    | sed 's/^/    device:   /' || true
+  # Heuristic hint about the SoC family and the likely boot partition.
+  local plat; plat="$(adb shell getprop ro.board.platform 2>/dev/null | tr -d '[:space:]')"
+  case "$plat" in
+    *amlogic*|gxl|g12*|sm1|s4|s905*|t7*) warn "Looks Amlogic — bootloader unlock may need 'Burn Mode' (USB Burning Tool), not plain fastboot." ;;
+    *rtd*|*realtek*)  warn "Looks Realtek (e.g. RTD1325) — root is typically by patching 'init_boot'; set BOOT_PARTITION=init_boot." ;;
+    "") warn "Could not read ro.board.platform; check the raw values above." ;;
+    *) warn "Unrecognised platform '$plat' — look up a root thread for exactly this SoC before flashing." ;;
+  esac
   warn "Record the build fingerprint above — the boot.img you patch MUST come from this exact build."
+  warn "If this unit has already taken the setup-time OTA, the bootloader may be PERMANENTLY locked and unrootable."
 }
 
 reboot_bootloader() {

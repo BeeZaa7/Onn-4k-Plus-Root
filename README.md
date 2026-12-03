@@ -7,6 +7,26 @@ A helper script for rooting the **onn. 4K Plus** Google TV streaming box
 > warranty, and can break OTA updates. A wrong boot image can brick the box.
 > Proceed at your own risk.
 
+## ⚠️ Read this before anything else
+
+The onn. 4K family spans **different chipsets with completely different root
+methods**, and the exact method also depends on your firmware build. There is
+**no confirmed, 4K-Plus-specific** guide this script was verified against, so
+you must determine two things first:
+
+1. **Which SoC your unit has.** Run `./root-onn-4k-plus.sh info` — it prints the
+   platform/hardware props and a hint. Amlogic units may need "Burn Mode" (the
+   Amlogic USB Burning Tool), *not* plain fastboot. Realtek units (e.g.
+   RTD1325) typically root by patching `init_boot`.
+2. **Whether the bootloader can still be unlocked.** On recent onn boxes the
+   **forced OTA update during setup permanently disables bootloader unlock**.
+   If your box already updated (reference build `URO4.260304.092.16202347`),
+   it may be locked and **unrootable** — nothing in this repo can bypass that.
+
+Then find a current root thread for *exactly* your SoC and build (XDA's onn.
+sub-forums are the usual place) and confirm the steps match before flashing.
+This script automates the generic fastboot path; adapt it to your device.
+
 ## What can and can't be scripted
 
 Rooting an Android device is the standard **Magisk boot-image** workflow:
